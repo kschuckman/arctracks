@@ -416,7 +416,7 @@ function prog(a){const p=picks[a.id]||{},n=a.qs.length+2,k=a.qs.filter(q=>p[q.id
 function save(){SS("arc.mine",mine);if(!db||!uid)return;if(!loaded){dirty=true;return}
  db.from("responses").upsert({user_id:uid,data:JSON.parse(JSON.stringify(mine)),updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error.message)})}
 function loginView(){const sent=window.__sent;
- return`<section class="band"><div class="w"><p class="kick">For the arcTracks team</p><h1>Admin sign-in</h1><p class="lede">${sent?"Check your email for a sign-in link, then come back to this page.":"Enter your admin email and we'll send you a one-time sign-in link."}</p></div></section>
+ return`<section class="band"><div class="w"><p class="kick">For the arcTracks team</p><h1>Admin sign-in</h1><p class="lede">${window.__who?`You're signed in as ${esc(window.__who)}, but that email isn't on the admin list. Check the email in the admin_emails table in Supabase, or send a link to a different address.`:sent?"Check your email for a sign-in link, then open it in this same browser.":"Enter your admin email and we'll send you a one-time sign-in link."}</p></div></section>
 <section class="sec"><div class="w"><form id="login" style="display:flex;flex-wrap:wrap;gap:10px;max-width:520px"><label style="flex:1 1 260px">Email<input type="email" name="email" required autocomplete="email" style="width:100%;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#1c1214);color:inherit"></label><button class="btn" type="submit" style="align-self:flex-end">Send link</button></form><p id="lmsg" class="meta" style="margin-top:12px">${db?"":"Sign-in isn't available until the app is connected to its database."}</p></div></section>`}
 
 function onData(){const h=location.hash.slice(1);
@@ -472,7 +472,7 @@ render();
  const sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  let ses=(await sb.auth.getSession()).data.session;
  if(!ses){const r=await sb.auth.signInAnonymously();if(r.error){console.warn(r.error.message);local();return}ses=r.data.session}
- uid=ses.user.id;
+ uid=ses.user.id;window.__who=ses.user.email||"";
  try{const r=await sb.rpc("is_admin");admin=!!r.data}catch(e){}
  db=sb;shared=true;over={};
  const t=setTimeout(()=>{if(!loaded)$("#foot").textContent="arcTracks · still connecting to shared results…"},10000);
@@ -483,11 +483,13 @@ render();
    else if(!dirty)mine={runs:{}};
    if(dirty){dirty=false;save()}}
   delete m[uid];all=m;onData()};
- await loadArcs();await loadResp();render();
+ await loadArcs();await loadResp();
+ const qp=new URLSearchParams(location.search);if(qp.has("admin")){history.replaceState(null,"",location.pathname+"#admin")}
+ render();
  try{sb.channel("arctracks").on("postgres_changes",{event:"*",schema:"public",table:"arcs"},loadArcs).on("postgres_changes",{event:"*",schema:"public",table:"responses"},loadResp).subscribe()}catch(e){}
  setInterval(()=>{if(!document.hidden){loadArcs();loadResp()}},60000);
  document.addEventListener("submit",async e=>{if(e.target.id!="login")return;e.preventDefault();const em=String(new FormData(e.target).get("email")||"").trim(),msg=$("#lmsg");
-  msg.textContent="Sending…";const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname+"#admin"}});
+  msg.textContent="Sending…";const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname+"?admin=1"}});
   if(r.error)msg.textContent="Couldn't send the link: "+r.error.message;else{window.__sent=1;render()}});
  sb.auth.onAuthStateChange(async(ev,s)=>{if(ev=="SIGNED_IN"&&s&&s.user.id!=uid){location.reload()}});
  window.__signout=async()=>{await sb.auth.signOut();localStorage.removeItem("arc.mine");location.hash="";location.reload()};
