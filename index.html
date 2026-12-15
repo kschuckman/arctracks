@@ -15,6 +15,7 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(75vh,7
 #takeDlg{width:min(680px,calc(100% - 24px));max-height:88vh;padding:0;border:1px solid var(--line);border-radius:18px;background:light-dark(#fff,#1c1214);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#takeDlg::backdrop{background:rgba(20,12,14,.55)}.tk{padding:24px 26px 26px}.tkh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.tk h2{margin:0;font-size:30px;line-height:1.1}.tk .kick{color:light-dark(#b8301f,#ff8478);margin:0 0 6px}.lede2{color:var(--mut);font-size:17px;margin:12px 0 6px}.tk h3{font-size:18px;margin:20px 0 6px}.tk ol{margin:0;padding-left:22px;display:grid;gap:8px}.tk li{line-height:1.5}.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
 .coll{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;max-width:760px}.coll li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}.rep{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap}.rep:hover{color:var(--ink)}
 [hidden]{display:none!important}
+.how{list-style:none;counter-reset:h;margin:22px 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;max-width:1000px}.how li{counter-increment:h;background:light-dark(#efe5df,#2b1f20);border:1px solid light-dark(#e2d4cc,#3d2c2d);border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.45;color:var(--mut)}.how li b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}.how li b::before{content:counter(h) ". "}.resume{margin:16px 0 4px}.resume p{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:8px 0;font-size:17px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
@@ -322,7 +323,10 @@ function card(a){const r=mine.runs[a.id],s=stats(a);
  return`<button class="card" data-act="open" data-id="${esc(a.id)}">${mini(a)}<h3>${esc(num(a))}</h3><span class="meta">${esc(durs(a))} minutes · ${esc(a.diff)}</span><span class="meta">${vers(a).map((v,i)=>esc(vname(v,i))+(isE(v)?" (explicit)":"")).join(" or ")}</span><span class="meta">${s.sub} completed${s.rating?` · ★ ${s.rating}`:""}</span>${r&&r.done?`<span class="done">✓ ${esc(a.title)} · ${esc(r.score)}%</span>`:""}</button>`}
 
 function home(){const as=arcs(),n=as.filter(a=>mine.runs[a.id]&&mine.runs[a.id].done).length;
- return`<section class="band hero"><div class="w"><p class="kick">Season One · ${as.length} arcs</p><h1>Choose an arc</h1><p class="lede">Stories told through music, designed for movement. Every arc hides a story in the order of its songs. Pick one blind, press play, and find it.</p>${big("season-one")}<p class="count"><b>${n} / ${as.length}</b> arcs completed</p></div></section>
+ const ip=as.filter(inProg),resume=ip.length?`<div class="resume">${ip.map(a=>`<p><b>You're listening to ${esc(num(a))}.</b> Finished the playlist? <a href="#${route(a)}" class="btn">Tell the story</a></p>`).join('')}</div>`:"";
+ return`<section class="band hero"><div class="w"><p class="kick">Season One · ${as.length} arcs</p><h1>Choose an arc</h1><p class="lede">Stories told through music, designed for movement. Every arc hides a story in the order of its songs. Here's how it works:</p>
+<ol class="how"><li><b>Pick an arc</b>Each one hides a story. You won't learn its name until the end.</li><li><b>Press play</b>Choose a genre and open the playlist in your music app. Keep shuffle off: the story only works in order.</li><li><b>Work out and listen</b>Get moving, immerse yourself in the story, and track the arc. Notice who the songs are about, what keeps coming back, and how it ends.</li><li><b>Come back and tell the story</b>Return to this page, tap <i>I've finished</i>, answer a few quick questions, and see the reveal. Then tap <i>Hear our take</i> to read how the story was built, song by song.</li></ol>
+${resume}${big("season-one")}<p class="count"><b>${n} / ${as.length}</b> arcs completed</p></div></section>
 <section class="sec"><div class="w"><div class="grid">${as.map(card).join('')}</div>${admin&&as.some(a=>!vers(a).some(hasLink))?`<p class="note">Arcs with no playlist link show as "Coming soon" to everyone but you and editors.</p>`:""}
 ${n?`<h2 style="margin-top:34px">Your collection</h2><ul class="coll">${as.filter(a=>mine.runs[a.id]&&mine.runs[a.id].done).map(a=>{const r=mine.runs[a.id],vs=vers(a),v=vs[r.vi||0]||vs[0],l=links(v),sv=SVC.find(x=>x[0]==r.svc&&l[x[0]])||SVC.find(x=>l[x[0]]);return`<li><span><b>✓ ${esc(num(a))}: ${esc(a.title)}</b><span class="meta"> · ${esc(vname(v,r.vi||0))}</span></span>${sv?`<a class="rep" href="${esc(l[sv[0]])}" target="_blank" rel="noopener" data-act="replay" data-id="${esc(a.id)}">${icon(sv)} Replay on ${esc(sv[1])}</a>`:""}</li>`}).join('')}</ul>`:""}</div></section>`}
 
@@ -337,8 +341,9 @@ ${u?"":`<p class="warn">${vs.some(hasLink)?"Some versions don't":"This arc doesn
 <section class="sec"><div class="w"><h2>No spoilers</h2><div class="steps"><div><b>1. Pick your music</b>Choose the genre you'd rather move to. Open the playlist in Spotify, Amazon Music, YouTube Music or Apple Music.</div><div><b>2. Just listen</b>Keep shuffle off: the story only works in order. (Some free plans force shuffle on phones.) Notice who appears, what keeps coming back, and how things change.</div><div><b>3. Come back</b>Tell the story you heard, then see the reveal and how others read it.</div></div></div></section>`}
 
 function listen(a){const r=mine.runs[a.id]||{},vs=vers(a),vi=r.vi||0,v=vs[vi]||vs[0],l=links(v),sv=SVC.find(x=>x[0]==r.svc&&l[x[0]])||SVC.find(x=>l[x[0]]),u=sv?l[sv[0]]:"";
- return`<section class="band hero"><div class="w"><p class="kick">In progress · ${esc(vname(v,vi))} · ${esc(v.secs?mmss(+v.secs):v.dur+" min")}${+v.bpm?` · avg ${esc(v.bpm)} BPM`:""}${sv?" · "+sv[1]:""}</p><h1>${esc(num(a))}</h1><p class="lede">${u?"Your playlist is open in a new tab.":"Imagine the playlist is playing."} Listen for who the story is about, what keeps coming back, and how it ends.</p>${big(a.id)}
-<div class="btns"><button class="btn" data-act="finish" data-id="${esc(a.id)}">I've finished, tell the story</button>${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open in ${sv[1]} again ↗</a>`:""}</div></div></section>`}
+ return`<section class="band hero"><div class="w"><p class="kick">In progress · ${esc(vname(v,vi))} · ${esc(v.secs?mmss(+v.secs):v.dur+" min")}${+v.bpm?` · avg ${esc(v.bpm)} BPM`:""}${sv?" · "+sv[1]:""}</p><h1>${esc(num(a))}</h1><p class="lede">${u?"Your playlist is open in a new tab.":"Imagine the playlist is playing."} Listen for who the story is about, what keeps coming back, and how it ends. When the last song finishes, come back here and tap <i>I've finished</i>. We'll keep your place, even if you close this page.</p><div class="btns"><button class="btn" data-act="finish" data-id="${esc(a.id)}">I've finished, tell the story</button>${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open in ${sv[1]} again ↗</a>`:""}</div>
+${big(a.id)}
+</div></section>`}
 
 function ask(a){const p=picks[a.id]||(picks[a.id]={});
  const qb=(q,i)=>`<div class="q" data-q="${esc(q.id)}"><span class="tag">${i<3?"Universal":"About this arc"}</span><h3>${esc(q.q)}</h3><div class="chips">${order(q).map(o=>`<button class="chip" data-act="pick" data-id="${esc(a.id)}" data-q="${esc(q.id)}" data-v="${esc(o.t)}" aria-pressed="${p[q.id]==o.t}">${esc(o.t)}</button>`).join('')}</div></div>`;
@@ -399,10 +404,11 @@ ${(()=>{const vs=a.versions&&a.versions.length?a.versions:(a.id?vers(a):[]),rows
 ${a.qs.map((q,i)=>`<fieldset><legend>${ql[i]||"Question"}</legend><label>Question<input name="q${i}" value="${esc(q.q)}"></label><label>Answer options <span class="hint">One per line as Answer = credit. 100 marks the intended answer, 50 gives partial credit, 0 none.</span><textarea name="o${i}">${esc((q.o||[]).map(o=>o.t+" = "+o.c).join("\n"))}</textarea></label></fieldset>`).join('')}
 <div class="btns" style="margin-top:4px"><button class="btn" type="submit">Save arc</button><span id="saved" role="status"></span></div>`}
 
+function inProg(a){const r=mine.runs[a.id];return !!(r&&r.started&&(!r.done||r.started>r.done))}
 function render(){const h=decodeURIComponent(location.hash.slice(1));let v,id=null;
  if(h=="admin"&&admin)v=adminView();
  else if(h=="admin")v=loginView();
- else if(h.startsWith("arc-")&&byN(h.slice(4))){const a=byN(h.slice(4));id=a.id;const s=stage[a.id];v=s=="listen"?listen(a):s=="ask"?ask(a):s=="reveal"?reveal(a):detail(a)}
+ else if(h.startsWith("arc-")&&byN(h.slice(4))){const a=byN(h.slice(4));id=a.id;const s=stage[a.id]??(inProg(a)?"listen":null);v=s=="listen"?listen(a):s=="ask"?ask(a):s=="reveal"?reveal(a):detail(a)}
  else v=home();
  $("#app").innerHTML=v;
  $("#nAdmin").hidden=!admin;$("#nAdmin").toggleAttribute("aria-current",h=="admin");if(h=="admin")$("#nAdmin").setAttribute("aria-current","page");
@@ -438,7 +444,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  else if(act=="signout"){e.preventDefault();window.__signout&&window.__signout()}
  else if(act=="take"){showTake(arc(id))}
  else if(act=="untake"){const d=document.getElementById("takeDlg");d&&d.close()}
- else if(act=="again"){stage[id]=null;render();scrollTo(0,0)}
+ else if(act=="again"){stage[id]="detail";render();scrollTo(0,0)}
 });
 document.addEventListener("change",e=>{if(e.target.id=="pick"){edId=e.target.value;$("#ed").innerHTML=edHtml()}});
 document.addEventListener("submit",e=>{if(e.target.id!="ed")return;e.preventDefault();const f=new FormData(e.target),old=edId!="_new"?arc(edId):null;
