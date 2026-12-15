@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arcTracks</title>
+<meta name="description" content="Stories told through music, designed for movement.">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23ff4a3d'/%3E%3Cg fill='%231a0806' transform='translate(5 7)'%3E%3Crect x='1' y='24' width='4' height='10' rx='2'/%3E%3Crect x='9' y='15' width='4' height='19' rx='2'/%3E%3Crect x='17' y='8' width='4' height='26' rx='2'/%3E%3Crect x='25' y='5' width='4' height='29' rx='2'/%3E%3Crect x='33' y='9' width='4' height='25' rx='2'/%3E%3Crect x='40' y='17' width='4' height='17' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;500;700&family=Inter:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf7f5,#140c0e);--ink:light-dark(#18110f,#f7eeec);--mut:light-dark(#6d5f5b,#b9a7a3);--hot:#ff4a3d;--hin:#1a0806;--soft:light-dark(#fff0ed,#2a1517);--line:light-dark(#ecdcd8,#3a2326);--acc:light-dark(#2440ff,#8ea0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(75vh,700px);background:var(--ink);opacity:.08;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M420 600A180 180 0 0 1 780 600'/%3E%3Cpath d='M325 600A275 275 0 0 1 875 600'/%3E%3Cpath d='M230 600A370 370 0 0 1 970 600'/%3E%3Cpath d='M135 600A465 465 0 0 1 1065 600'/%3E%3Cpath d='M40 600A560 560 0 0 1 1160 600'/%3E%3Cpath d='M-55 600A655 655 0 0 1 1255 600'/%3E%3Cpath d='M-150 600A750 750 0 0 1 1350 600'/%3E%3Cpath d='M-245 600A845 845 0 0 1 1445 600'/%3E%3Cpath d='M-340 600A940 940 0 0 1 1540 600'/%3E%3Cpath d='M-435 600A1035 1035 0 0 1 1635 600'/%3E%3Cpath d='M-530 600A1130 1130 0 0 1 1730 600'/%3E%3C/g%3E%3C/svg%3E") bottom center/max(1200px,100%) auto no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M420 600A180 180 0 0 1 780 600'/%3E%3Cpath d='M325 600A275 275 0 0 1 875 600'/%3E%3Cpath d='M230 600A370 370 0 0 1 970 600'/%3E%3Cpath d='M135 600A465 465 0 0 1 1065 600'/%3E%3Cpath d='M40 600A560 560 0 0 1 1160 600'/%3E%3Cpath d='M-55 600A655 655 0 0 1 1255 600'/%3E%3Cpath d='M-150 600A750 750 0 0 1 1350 600'/%3E%3Cpath d='M-245 600A845 845 0 0 1 1445 600'/%3E%3Cpath d='M-340 600A940 940 0 0 1 1540 600'/%3E%3Cpath d='M-435 600A1035 1035 0 0 1 1635 600'/%3E%3Cpath d='M-530 600A1130 1130 0 0 1 1730 600'/%3E%3C/g%3E%3C/svg%3E") bottom center/max(1200px,100%) auto no-repeat;pointer-events:none;z-index:-1}
+#takeDlg{width:min(680px,calc(100% - 24px));max-height:88vh;padding:0;border:1px solid var(--line);border-radius:18px;background:light-dark(#fff,#1c1214);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#takeDlg::backdrop{background:rgba(20,12,14,.55)}.tk{padding:24px 26px 26px}.tkh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.tk h2{margin:0;font-size:30px;line-height:1.1}.tk .kick{color:light-dark(#b8301f,#ff8478);margin:0 0 6px}.lede2{color:var(--mut);font-size:17px;margin:12px 0 6px}.tk h3{font-size:18px;margin:20px 0 6px}.tk ol{margin:0;padding-left:22px;display:grid;gap:8px}.tk li{line-height:1.5}.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.coll{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;max-width:760px}.coll li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}.rep{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap}.rep:hover{color:var(--ink)}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button,a{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+header{background:light-dark(rgba(250,247,245,.92),rgba(20,12,14,.92));color:var(--ink);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:Inter,Figtree,system-ui,sans-serif;font-weight:600;font-size:23px;text-decoration:none;color:inherit;letter-spacing:-.02em}.logo svg{flex:none}
+nav{display:flex;gap:6px}
+nav a{color:inherit;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+</style>
+<header><div class="w"><a class="logo" href="#" aria-label="arcTracks home"><svg width="30" height="25" viewBox="0 0 44 36" fill="currentColor" aria-hidden="true"><rect x="1" y="24" width="4" height="10" rx="2"/><rect x="9" y="15" width="4" height="19" rx="2"/><rect x="17" y="8" width="4" height="26" rx="2"/><rect x="25" y="5" width="4" height="29" rx="2"/><rect x="33" y="9" width="4" height="25" rx="2"/><rect x="40" y="17" width="4" height="17" rx="2" style="fill:var(--hot)"/></svg><span>arcTracks</span></a><nav><a href="#" id="nArcs">Arcs</a><a href="#admin" id="nAdmin" hidden>Admin</a></nav></div></header>
+
+<style>
+.band{background:transparent;color:var(--ink);padding:28px 0 44px;border-bottom:1px solid var(--line)}.band .kick{color:light-dark(#b8301f,#ff8478);letter-spacing:.02em}.band .lede{color:var(--mut)}
+.band h1{font-size:clamp(44px,8vw,96px)}
+.band .btn{background:var(--ink);color:var(--bg)}
+.kick{font-weight:700;margin:0 0 8px}
+.lede{font-size:clamp(17px,2.2vw,22px);margin:10px 0 0;max-width:40ch}
+.hero svg{display:block;width:100%;height:auto;margin:18px 0 6px}
+.count{font-size:18px;margin:0}.count b{font-size:28px;font-family:"Big Shoulders Display",Impact,sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 26px;font-weight:700;min-height:48px;text-decoration:none}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+section.sec{padding:34px 0}
+section.sec h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:18px;padding:16px 18px 18px;background:light-dark(#fff,#1c1214);position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;transition:border-color .15s}
+.card:hover{border-color:var(--hot)}
+.card.soon{opacity:.45;border-style:dashed}.card.soon:hover{border-color:var(--line)}
+.card svg{width:100%;height:56px;margin-bottom:6px}
+.card h3{font-size:30px}
+.meta{color:var(--mut);font-size:15px}
+.done{color:var(--acc);font-weight:700;font-size:15px}
+.note{color:var(--mut);font-size:14px;margin:16px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:18px}
+.facts div{font-size:15px}.facts b{display:block;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:40px;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;counter-reset:s}
+.steps div{background:light-dark(#efe5df,#2b1f20);border:1px solid light-dark(#e2d4cc,#3d2c2d);border-radius:16px;padding:18px}
+.steps b{display:block;font-size:18px}
+.vh{font-size:clamp(30px,4vw,40px);margin-top:30px}.vsub{margin:4px 0 14px}
+.vers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;max-width:760px}
+.vers{max-width:900px}
+.ver{display:grid;gap:2px;align-content:start;background:light-dark(#fff,#1c1214);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 3px rgba(24,17,15,.06);border-radius:18px;padding:16px 18px 18px;font-size:16px}
+.ver b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:36px;line-height:1.05}
+.svcs{display:grid;gap:8px;margin-top:12px}
+.rate{font-size:14px;font-weight:700;display:flex;align-items:center;margin-top:4px}
+.eb{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:3px;background:#5b4f4c;color:#fff;font-size:12px;font-style:normal;font-weight:700;margin-right:6px;vertical-align:-3px}
+.svcs .lbl{font-size:14px;font-weight:700}
+.svc{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff,#241a1b);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .12s,transform .12s}
+.svc:hover{border-color:var(--hin);transform:translateY(-1px)}
+.svc i{font-size:22px;width:24px;text-align:center}
+button.svc{background:var(--ink);color:var(--bg);border-color:var(--ink);justify-content:center}
+.svcin{display:flex;align-items:center;gap:8px}.svcin i{font-size:20px;width:22px;text-align:center}
+@media(max-width:600px){.band{padding:20px 0 30px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px}.facts b{font-size:28px}.vh{margin-top:22px}}
+.warn{background:var(--soft);border-left:4px solid var(--hot);padding:12px 16px;border-radius:8px;margin-top:18px;color:var(--ink)}
+</style>
+<main id="app"><section class="band hero"><div class="w"><h1>Choose an arc</h1><p class="lede">Stories told through music, designed for movement.</p></div></section></main>
+
+<style>
+.q{border-top:2px solid var(--line);padding:22px 0}
+.q h3{font-size:28px;margin-bottom:4px}
+.q .tag{font-size:14px;font-weight:700;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:500}
+.chip:hover{border-color:var(--hot)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sticky{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.score{display:flex;flex-wrap:wrap;gap:20px 48px;margin-top:20px}
+.score b{display:block;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(72px,13vw,140px);line-height:.9}
+.score span{font-weight:700}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.story div{border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.story .lab{font-size:14px;color:var(--mut)}
+.story .ans{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:32px;line-height:1.05;margin:2px 0 8px}
+.mk{font-size:14px;font-weight:700}.mk.full{color:var(--acc)}.mk.part{color:#c96a00}.mk.miss{color:var(--mut)}
+.bars{display:grid;gap:10px;max-width:720px}
+.bars .r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:12px;align-items:center}
+.bars .t{background:var(--soft);height:14px;border-radius:7px;overflow:hidden}
+.bars i{display:block;height:100%;background:var(--hot);border-radius:7px}
+.bars .r.me i{background:var(--acc)}
+.bars .n{text-align:right;font-weight:700}
+.tl{display:grid;gap:10px;padding-left:24px;max-width:720px}.tl li{padding-left:4px}.beat{color:var(--acc);font-weight:700;font-size:15px}
+</style>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:26px}
+.tiles div{border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.tiles b{display:block;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:44px;line-height:1}
+.tiles span{font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:700}
+td.num{font-variant-numeric:tabular-nums}
+.form{display:grid;gap:14px;max-width:820px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input,.form select,.form textarea{border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-weight:400;min-height:44px}
+.form textarea{min-height:120px;font-family:inherit}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.hint{font-size:14px;color:var(--mut);font-weight:400}
+fieldset{border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+legend{font-weight:700;padding:0 6px}
+#saved{font-weight:700;color:var(--acc)}
+footer{color:var(--mut);font-size:14px;padding:30px 0 40px}
+</style>
+<footer><div class="w"><span id="foot">Loading…</span> <a href="#admin" id="adm" style="margin-left:12px;color:var(--mut)">Admin</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=["Who was the central character?","What was the central theme?","What transformation occurred?"];
+const IMM=["Not at all","Slightly","Mostly","Completely"];
+const DIFF=["Easy","Medium","Hard"];
+// [id,title,minutes,difficulty,teaser,character opts,theme opts,transformation opts,arc question,its opts]  first option = intended, second = partial credit
+const D=[
+["wanderer","The Wanderer",32,"Medium","Nine songs. One long road.",["A restless traveler","A runaway teen","A soldier returning home","An old musician"],["Belonging","Freedom","Escape","Ambition"],["Lost → Home","Trapped → Free","Alone → In love","Young → Old"],"What was the character searching for?",["A place to belong","Adventure","A lost love","Fame"]],
+["parent","The Parent",35,"Medium","Someone grows up twice.",["A new parent","A grandparent","A teacher","A child"],["Legacy","Mentorship","Sacrifice","Nostalgia"],["Child → Parent","Student → Teacher","Rebel → Conformist","Lost → Home"],"What was passed on?",["Values and love","A family business","A name","Regret"]],
+["explorer","The Explorer",30,"Easy","Past the edge of the map.",["A sailor","A scientist","An astronaut","A refugee"],["Discovery","Curiosity","Escape","Fear"],["Cautious → Fearless","Lost → Home","Alone → Supported","Young → Old"],"What did the explorer really find?",["Themselves","A new land","Danger","Nothing"]],
+["comeback","The Comeback",29,"Easy","Down is not out.",["A fallen athlete","A boxer","A musician","A soldier"],["Redemption","Resilience","Revenge","Pride"],["Defeated → Victorious","Proud → Humble","Alone → Supported","Young → Old"],"What brought them back?",["Refusing to quit","Someone who believed in them","Anger","Luck"]],
+["survivor","The Survivor",34,"Hard","After the storm, the quiet.",["Someone rebuilding after a disaster","A soldier","A widow","A child"],["Endurance","Hope","Grief","Fear"],["Broken → Whole","Afraid → Brave","Rich → Poor","Young → Old"],"What did they survive?",["Losing everything","A storm","An illness","A war"]],
+["dreamer","The Dreamer",31,"Medium","A small town and a big sky.",["A small-town kid","An artist","A dancer","A pilot"],["Ambition","Hope","Escape","Nostalgia"],["Small town → Big stage","Doubt → Belief","Ordinary → Famous","Young → Old"],"What was the dream?",["To be seen","Fame","Love","Money"]],
+["builder","The Builder",33,"Medium","Brick by brick.",["A worker","A founder","An architect","A farmer"],["Perseverance","Creation","Ambition","Legacy"],["Nothing → Something","Doubt → Pride","Poor → Rich","Alone → Leader"],"What was really being built?",["A life","A house","A company","A family"]],
+["last-ride","The Last Ride",36,"Hard","One more time around.",["An aging rider","A retiring athlete","A trucker","A ghost"],["Farewell","Nostalgia","Freedom","Regret"],["Holding on → Letting go","Alive → Gone","Lost → Home","Old → Young"],"What was being left behind?",["A way of life","A person","A town","A machine"]],
+["mentor","The Mentor",30,"Medium","Someone else's moment.",["A coach","A teacher","A parent","An old friend"],["Guidance","Legacy","Sacrifice","Pride"],["Leader → Supporter","Student → Teacher","Young → Old","Alone → Supported"],"What did the mentor give up?",["The spotlight","Their time","Their dream","Nothing"]],
+["underdog","The Underdog",28,"Easy","Nobody picked them.",["An unlikely contender","A new kid","A small team","A boxer"],["Belief","Resilience","Luck","Revenge"],["Overlooked → Champion","Afraid → Brave","Alone → Supported","Poor → Rich"],"Who doubted them most?",["Themselves","Everyone","A rival","Their family"]],
+["outlaw","The Outlaw",32,"Hard","Always one town ahead.",["A fugitive","A gambler","A rebel leader","A sheriff"],["Freedom","Guilt","Justice","Loyalty"],["Lawful → Hunted","Guilty → Redeemed","Free → Captured","Alone → Loved"],"What were they running from?",["Their past","The law","A lover","Themselves"]],
+["soldier","The Soldier",37,"Hard","Leaving, and coming back changed.",["A young soldier","A veteran","A medic","A mother"],["Duty","Homecoming","Loss","Brotherhood"],["Innocent → Hardened","Lost → Home","Afraid → Brave","Alive → Gone"],"What did they carry home?",["Memories they can't share","A letter","Medals","Nothing"]],
+["brother","The Brother",30,"Medium","Same blood, different roads.",["Two siblings","Best friends","Bandmates","Teammates"],["Loyalty","Forgiveness","Rivalry","Ambition"],["Estranged → Reunited","Rivals → Allies","Close → Estranged","Young → Old"],"What came between them?",["Pride","Distance","Money","Love"]],
+["believer","The Believer",33,"Medium","Holding on to something unseen.",["A doubter","A preacher","A child","A fan"],["Faith","Hope","Doubt","Devotion"],["Doubt → Faith","Lost → Home","Faith → Doubt","Alone → Supported"],"What did they come to believe in?",["Something bigger than themselves","Themselves","A person","Nothing"]],
+["rebel","The Rebel",29,"Easy","Loud, on purpose.",["A young activist","A punk musician","A runaway","A soldier"],["Defiance","Freedom","Justice","Anger"],["Silent → Loud","Follower → Leader","Free → Captured","Young → Old"],"What were they fighting against?",["Being told who to be","The government","Their parents","Boredom"]]];
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const mk=(t,j)=>({t,c:j==0?100:j==1?50:0});
+const GEN=["Rock","Hip-hop","Pop","Country","Electronic","Indie","R&B","Latin"];
+const base=D.map((r,i)=>({id:r[0],n:i+1,title:r[1],dur:r[2],diff:r[3],desc:r[4],url:"",sample:true,versions:[{g:GEN[i%8],dur:r[2],url:""},{g:GEN[(i+3)%8],dur:r[2]+2+(i%3)*2,url:""}],qs:[
+ {id:"character",q:U[0],o:r[5].map(mk)},{id:"theme",q:U[1],o:r[6].map(mk)},{id:"transformation",q:U[2],o:r[7].map(mk)},{id:"specific",q:r[8],o:r[9].map(mk)}]}));
+
+// track lists: Title | Artist | m:ss | BPM | story beat
+const secsOf=s=>{const m=String(s||"").match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:0};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const PT=s=>String(s||"").trim().split("\n").map(l=>{const [t,a,len,bpm,beat,ex]=l.split("|").map(x=>(x||"").trim());return{t,a:a||"",len:len||"",bpm:+bpm||0,beat:beat||"",e:/^(e|explicit|yes)$/i.test(ex||"")}}).filter(x=>x.t);
+const isE=v=>(Array.isArray(v.tracks)&&v.tracks.some(x=>x.e))||!!v.explicit;
+const eb='<i class="eb" aria-label="Explicit">E</i>';
+const tstat=ts=>{const secs=ts.reduce((s,x)=>s+secsOf(x.len),0),b=ts.filter(x=>x.bpm>0);return{secs,dur:Math.round(secs/60),bpm:b.length?Math.round(b.reduce((s,x)=>s+x.bpm,0)/b.length):0}};
+const mkv=(g,txt)=>{const tracks=PT(txt),s=tstat(tracks);return{g,dur:s.dur,secs:s.secs,bpm:s.bpm,links:{},tracks}};
+const PARENT_C=`Love Without End, Amen | George Strait | 3:07 | 88 | A father's love, seen by a boy
+Chattahoochee | Alan Jackson | 2:29 | 172 | Growing up
+Something Like That | Tim McGraw | 3:03 | 86 | First love
+There Goes My Life | Kenny Chesney | 5:02 | 68 | Becoming a father
+Watching You | Rodney Atkins | 3:55 | 138 | His son copies him
+Don't Blink | Kenny Chesney | 4:45 | 148 | The years speed up
+My Old Man | Zac Brown Band | 3:47 | 72 | Losing his father, understanding him
+Drive (For Daddy Gene) | Alan Jackson | 4:02 | 125 | Passing it on
+Humble and Kind | Tim McGraw | 4:20 | 101 | What he leaves behind`;
+const PARENT_R=`Kids | MGMT | 5:02 | 123 | Childhood
+The Middle | Jimmy Eat World | 2:46 | 162 | Growing up
+Ocean Avenue | Yellowcard | 3:18 | 174 | First love
+Still Fighting It | Ben Folds | 4:25 | 69 | Becoming a father
+Gracie | Ben Folds | 2:40 | 126 | His child takes after him
+Stressed Out | Twenty One Pilots | 3:22 | 85 | The years speed up
+Wake Me Up When September Ends | Green Day | 4:45 | 105 | Losing his father
+Home | Phillip Phillips | 3:30 | 121 | Passing it on
+Simple Man | Shinedown | 4:29 | 61 | What he leaves behind`;
+{const p=base.find(a=>a.id=="parent");p.sample=false;p.desc="Son becomes father. Country and Rock follow the same nine story beats.";
+ p.versions=[mkv("Country",PARENT_C),mkv("Rock",PARENT_R)];p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLOxdwpCVGpdQ"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLRI0VZDY7upU"};p.dur=Math.min(...p.versions.map(v=>v.dur));
+ const o=(a)=>a.map(([t,c])=>({t,c}));
+ p.qs=[{id:"character",q:U[0],o:o([["A son who becomes a father",100],["A father",50],["A grandparent",0],["A coach",0]])},
+  {id:"theme",q:U[1],o:o([["Legacy",100],["Family",50],["Nostalgia",0],["Freedom",0]])},
+  {id:"transformation",q:U[2],o:o([["Child → Parent",100],["Young → Old",50],["Rebel → Conformist",0],["Lost → Home",0]])},
+  {id:"specific",q:"What was passed on?",o:o([["Values and love",100],["Habits, good and bad",50],["A family business",0],["Regret",0]])}]}
+
+const COMEBACK_R=`Feel Invincible | Skillet | 3:50 | 126 | On top of the world
+In the End | Linkin Park | 3:37 | 105 | The fall
+Boulevard of Broken Dreams | Green Day | 4:22 | 84 | Rock bottom | E
+Fix You | Coldplay | 4:56 | 69 | Someone helps him up
+Times Like These | Foo Fighters | 4:26 | 145 | The spark
+Believer | Imagine Dragons | 3:25 | 125 | The grind
+Uprising | Muse | 5:05 | 128 | Fighting through
+The Phoenix | Fall Out Boy | 4:05 | 138 | The return
+Hall of Fame (feat. will.i.am) | The Script | 3:22 | 85 | Victory`;
+const COMEBACK_H=`Can't Hold Us (feat. Ray Dalton) | Macklemore & Ryan Lewis | 4:19 | 146 | On top of the world
+POWER | Kanye West | 4:53 | 154 | The fall | E
+Pursuit of Happiness (Nightmare) | Kid Cudi | 4:56 | 116 | Rock bottom | E
+Mirror (feat. Bruno Mars) | Lil Wayne | 3:49 | 78 | Facing the man in the mirror | E
+Lose Yourself | Eminem | 5:21 | 86 | The spark | E
+Remember the Name | Fort Minor | 3:51 | 85 | The grind | E
+Stronger | Kanye West | 5:12 | 104 | Fighting through | E
+Mama Said Knock You Out | LL Cool J | 4:49 | 102 | The return | E
+Started From the Bottom | Drake | 2:55 | 86 | Victory | E`;
+{const p=base.find(a=>a.id=="comeback");p.sample=false;p.desc="A fallen champion fights back. Rock and Hip-hop follow the same nine beats.";p.diff="Easy";
+ p.versions=[mkv("Rock",COMEBACK_R),mkv("Hip-hop",COMEBACK_H)];
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLKmu_QmJ9L6g"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLFe-t3cyuoEg"};
+ p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));
+ const o=(a)=>a.map(([t,c])=>({t,c}));
+ p.qs=[{id:"character",q:U[0],o:o([["A fallen champion",100],["An athlete",50],["A soldier",0],["A musician",0]])},
+  {id:"theme",q:U[1],o:o([["Redemption",100],["Resilience",50],["Revenge",0],["Pride",0]])},
+  {id:"transformation",q:U[2],o:o([["Defeated → Victorious",100],["Proud → Humble",50],["Alone → Supported",0],["Young → Old",0]])},
+  {id:"specific",q:"What brought them back?",o:o([["Refusing to quit",100],["Someone who believed in them",50],["Anger",0],["Luck",0]])}]}
+
+const WANDER_C=`Born to Fly | Sara Evans | 5:37 | 100 | The itch to leave
+On the Road Again | Willie Nelson | 2:33 | 111 | Hitting the road
+Wagon Wheel | Darius Rucker | 4:59 | 148 | Freedom
+Amarillo by Morning | George Strait | 2:54 | 121 | The cost of the road
+Highway Don't Care | Tim McGraw | 4:39 | 79 | Alone and lost
+Fast Car | Luke Combs | 4:26 | 98 | Someone to ride with
+Home | Blake Shelton | 3:51 | 64 | Missing home
+Bless the Broken Road | Rascal Flatts | 3:47 | 68 | Every road led here
+Take Me Home, Country Roads | John Denver | 3:11 | 82 | Home at last`;
+const WANDER_F=`Dog Days Are Over | Florence + The Machine | 4:11 | 150 | The itch to leave
+Shotgun | George Ezra | 3:22 | 116 | Hitting the road
+Ends of the Earth | Lord Huron | 4:45 | 130 | Freedom
+The Night We Met | Lord Huron | 3:29 | 88 | The cost of the road
+Lost in My Mind | The Head and the Heart | 4:20 | 96 | Alone and lost
+Ho Hey | The Lumineers | 2:44 | 80 | Someone to ride with
+Rivers and Roads | The Head and the Heart | 4:44 | 78 | Missing home
+Budapest | George Ezra | 3:21 | 128 | Every road led here
+Home | Edward Sharpe & The Magnetic Zeros | 5:07 | 112 | Home at last`;
+const EXPLORE_P=`Unwritten | Natasha Bedingfield | 4:20 | 100 | The call
+Adventure of a Lifetime | Coldplay | 4:24 | 112 | Setting off
+Fireflies | Owl City | 3:49 | 90 | Wonder
+Thunder | Imagine Dragons | 3:08 | 84 | The storm
+Lost Boy | Ruth B. | 4:37 | 82 | Alone and afraid
+Brave | Sara Bareilles | 3:41 | 92 | Pushing deeper
+Higher Love | Kygo & Whitney Houston | 3:49 | 104 | The discovery
+Firework | Katy Perry | 3:48 | 124 | Seeing yourself
+I Lived | OneRepublic | 3:55 | 120 | Home, changed`;
+const EXPLORE_E=`Wake Me Up | Avicii | 4:08 | 124 | The call
+Midnight City | M83 | 4:04 | 105 | Setting off
+A Sky Full of Stars | Coldplay | 4:28 | 125 | Wonder
+Titanium (feat. Sia) | David Guetta | 4:06 | 126 | The storm
+Faded | Alan Walker | 3:33 | 90 | Alone and afraid
+Animals | Martin Garrix | 5:05 | 128 | Pushing deeper
+Clarity (feat. Foxes) | Zedd | 4:32 | 128 | The discovery
+Don't You Worry Child (feat. John Martin) | Swedish House Mafia | 3:33 | 129 | Seeing yourself
+The Nights | Avicii | 2:57 | 126 | Home, changed`;
+{const p=base.find(a=>a.id=="wanderer");p.sample=false;p.desc="A restless traveler leaves home and finds it again. Country and Indie/Folk follow the same nine beats.";p.diff="Medium";
+ p.versions=[mkv("Country",WANDER_C),mkv("Indie/Folk",WANDER_F)];
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLb3cr_sq07DA"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLAYluehGe2-s"};
+ p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));}
+{const p=base.find(a=>a.id=="explorer");p.sample=false;p.desc="Someone sets off into the unknown and comes home changed. Pop and Electronic follow the same nine beats.";p.diff="Easy";
+ p.versions=[mkv("Pop",EXPLORE_P),mkv("Electronic",EXPLORE_E)];
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLZKoYsQCPkE8"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLc5oLnWJfOLA"};
+ p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));
+ const c=p.qs.find(q=>q.id=="character");if(c)c.o=[["Someone who leaves home to explore",100],["A traveler",50],["A sailor",0],["An astronaut",0]].map(([t,c])=>({t,c}));}
+
+const TAKES={"parent": {"lede": "A boy watches his father, grows up, becomes a father himself, loses his own dad, and finally understands what was handed down. Country and Rock follow the same nine beats.", "acts": [["Act 1: The son", [["A father's love, seen by a boy", "Country opens with Love Without End, Amen, a son learning that his father's love has no conditions. Rock opens with MGMT's Kids, a hazy, carefree picture of childhood."], ["Growing up", "Chattahoochee is small-town summers and figuring life out. The Middle tells a young person things will turn out fine. Both are fast, so the run picks up here."], ["First love", "Something Like That and Ocean Avenue both look back on a first romance. The son's own life is starting."]]], ["Act 2: The father", [["Becoming a father", "The turn, and the slowest stretch. There Goes My Life starts with a surprise pregnancy and ends with a daughter driving away. Ben Folds wrote Still Fighting It to his newborn son. The roles have flipped."], ["His child takes after him", "In Watching You, a boy copies everything his dad does, good and bad. In Gracie, Ben Folds tells his daughter she'll always carry part of him. The arc's question appears: what gets passed on?"], ["The years speed up", "Don't Blink is an old man warning that life goes by in a flash. Stressed Out longs to be a kid again. Both make you feel time slipping."]]], ["Act 3: The legacy", [["Losing his father", "My Old Man understands a dad only after he's gone. Billie Joe Armstrong wrote Wake Me Up When September Ends about his father's death. The son is now the oldest man in the family."], ["Passing it on", "In Drive (For Daddy Gene), a father teaches his kids to drive the way his father taught him. Home is a promise to be someone's safe place. Beat 1 repeats, one generation down."], ["What he leaves behind", "Humble and Kind is a parent's list of values for a child. Simple Man is a parent's advice to a son. Both answer the arc's question."]]]], "energy": "This arc swings rather than climbs. Fast tracks carry the restless youth of Act 1; the slow fatherhood and loss songs act as recovery stretches between harder efforts. Both lists close slow, so track 9 is your cool-down."}, "comeback": {"lede": "A champion falls, hits bottom, and fights back to the top. Rock and Hip-hop follow the same nine beats, and each song's title or best-known idea marks its beat.", "acts": [["Act 1: The fall", [["On top of the world", "Feel Invincible and Can't Hold Us are pure confidence: the hero at their peak, and a fast, easy warm-up."], ["The fall", "In the End is about trying hard and losing it all anyway. Kanye's POWER is about pride and the cost of being on top, hinting at the crash to come."], ["Rock bottom", "Boulevard of Broken Dreams walks alone with nothing left. Kid Cudi's Pursuit of Happiness chases good times to cover up feeling empty. Both drop in energy on purpose."]]], ["Act 2: The turn", [["The reckoning", "Fix You is someone offering to help them up. Mirror is a hard look at yourself, with a nod to Man in the Mirror. The slowest track in both lists: a recovery stretch and the story's floor."], ["The spark", "Dave Grohl wrote Times Like These when the Foo Fighters nearly broke up; it's about starting over, and it's the fastest Rock track. Lose Yourself is about one shot and not letting it slip."]]], ["Act 3: The comeback", [["The grind", "Believer turns pain into fuel. Remember the Name lays out what success takes, with half the formula being pain."], ["Fighting through", "Muse's Uprising is a march. Stronger is the “what doesn't kill you” idea over a Daft Punk-built beat."], ["The return", "The Phoenix rises from the ashes. Mama Said Knock You Out is the original “don't call it a comeback”: LL Cool J's career was seen as fading, and his grandmother told him to knock out his critics."], ["Victory", "Hall of Fame is a cool-down anthem. Started From the Bottom looks back from the top."]]]], "energy": "Both lists start strong, dip through tracks 3–4, build from 5 to 8, and ease off on 9. Rock shows it most clearly: down to 69 BPM on Fix You, back up to 145 on Times Like These. Hip-hop runs slower but keeps a driving feel through the second half."}, "wanderer": {"lede": "A restless traveler leaves home, learns what the road costs, and comes back knowing where they belong. Country and Indie/Folk follow the same nine beats.", "acts": [["Act 1: Leaving", [["The itch to leave", "Born to Fly is a small-town girl dreaming of more. Dog Days Are Over tells you to run while you can. Both open fast and bright."], ["Hitting the road", "On the Road Again is the joy of rolling out. Shotgun is a carefree road trip, windows down."], ["Freedom", "Wagon Wheel hitchhikes south with nothing but a destination. Ends of the Earth asks if you'd follow, wherever the river leads. This is the fastest stretch of the Country list."]]], ["Act 2: The road", [["The cost of the road", "Amarillo by Morning is a rodeo rider who has lost everything but his freedom. The Night We Met wishes it could go back to where it started. The shine wears off."], ["Alone and lost", "Highway Don't Care is a lonely drive where the road doesn't care how you feel. Lost in My Mind is a letter home from someone who has lost the thread."], ["Someone to ride with", "Fast Car is two people planning their way out together. Ho Hey is finding someone you belong with. A short lift before the long way back."]]], ["Act 3: Coming home", [["Missing home", "Home (Blake Shelton) is a traveler aching to go back. Rivers and Roads misses friends and family scattered across the map. The slowest songs land here."], ["Every road led here", "Bless the Broken Road sees every wrong turn as part of the way home. Budapest would give up everything for the one who matters."], ["Home at last", "Take Me Home, Country Roads and Home by Edward Sharpe end the journey the same way: home is a place, and the people in it."]]]], "energy": "This arc starts at a run and ends at a walk. The fastest songs come early, while the road is new; the middle slows as the loneliness sets in, with one lift at track 6. Both lists finish gently, so the last three tracks double as your cool-down."}, "explorer": {"lede": "Someone hears the call of the unknown, sets off, survives the storm, and discovers that what they were really looking for was themselves. Pop and Electronic follow the same nine beats.", "acts": [["Act 1: Setting off", [["The call", "Unwritten is a blank page waiting to be filled. Wake Me Up is someone still searching for who they are. Both are about the life ahead not being written yet."], ["Setting off", "Adventure of a Lifetime is the thrill of the first step. Midnight City heads out into a glowing, unfamiliar night."], ["Wonder", "Fireflies sees the world lit up with magic. A Sky Full of Stars is pure awe. Everything is new."]]], ["Act 2: The storm", [["The storm", "Thunder is a storm that becomes a source of strength. In Titanium, the explorer gets knocked down and won't fall. The first real test."], ["Alone and afraid", "Lost Boy is someone far from home and on their own. Faded asks where everyone has gone. The slowest point in both lists."], ["Pushing deeper", "Brave is choosing to speak up and go on. Animals is almost all beat, pure forward drive. The way out is through."]]], ["Act 3: Coming home changed", [["The discovery", "Higher Love finds something bigger than the explorer expected. Clarity is the moment everything comes into focus."], ["Seeing yourself", "Firework is realizing the spark was inside you all along. Don't You Worry Child remembers a father's promise that there was a plan all along."], ["Home, changed", "I Lived looks back on every scrape and calls it worth it. The Nights is a son remembering his father's advice to live a life he'll remember. The explorer comes home different."]]]], "energy": "Electronic holds a steady, high tempo, around 125 BPM, from the storm through the discovery: good for intervals. Pop builds more gently, dipping at Thunder and Lost Boy before climbing through Firework. Both close on an upbeat note rather than a slow cool-down, so add a walk at the end."}};
+for(const k in TAKES){const a=base.find(x=>x.id==k);if(a)a.take=TAKES[k]}
+let over={},all={},mine={runs:{}},uid=null,db=null,admin=false,shared=false,loaded=false,dirty=false,stage={},picks={},edId=null;
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+mine=LS("arc.mine")||{runs:{}};if(!mine.runs)mine.runs={};
+
+function arcs(){const m=base.map(a=>{const o=over[a.id];if(!o)return a;const x={...a,...o,id:a.id,sample:false};if(!o.versions)x.versions=[{g:"",dur:o.dur||a.dur,url:o.url||""}];return x});
+ for(const id in over)if(!base.some(a=>a.id==id)&&over[id]&&over[id].title)m.push({...over[id],id});
+ return m.sort((a,b)=>(+a.n||99)-(+b.n||99))}
+const arc=id=>arcs().find(a=>a.id==id);
+const byN=n=>arcs().find(a=>String(+a.n)==String(+n));
+const num=a=>"Arc #"+(+a.n||0);
+const route=a=>"arc-"+(+a.n);
+const vers=a=>Array.isArray(a.versions)&&a.versions.length?a.versions:[{g:"",dur:a.dur,url:a.url||""}];
+const durs=a=>{const d=vers(a).map(v=>+v.dur||0).filter(Boolean);if(!d.length)return"–";const lo=Math.min(...d),hi=Math.max(...d);return lo==hi?lo+"":lo+"–"+hi};
+const vname=(v,i)=>v.g||"Version "+(i+1);
+const SVC=[["spotify","Spotify","fa-spotify","#1db954"],["amazon","Amazon Music","fa-amazon","#25d1da"],["youtube","YouTube Music","fa-youtube","#ff0033"],["apple","Apple Music","fa-apple","#fa2d48"]];
+const links=v=>{const l={...(v.links||{})};if(!l.youtube&&v.url)l.youtube=v.url;for(const k in l)if(!goodUrl(l[k]))delete l[k];return l};
+const hasLink=v=>Object.keys(links(v)).length>0;
+const icon=s=>`<i class="fa-brands ${s[2]}" aria-hidden="true" style="color:${s[3]}"></i>`;
+const best=q=>(q.o||[]).reduce((a,b)=>+b.c>+a.c?b:a,(q.o||[])[0]||{t:"",c:0});
+const order=q=>[...(q.o||[])].sort((a,b)=>hash(q.id+a.t)-hash(q.id+b.t));
+const goodUrl=u=>/^https:\/\//.test(u||"");
+const run=id=>mine.runs[id]||(mine.runs[id]={});
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const P=v=>v==null?"–":v+"%";
+
+function users(){const u={...all};if(uid)u[uid]=mine;else u._me=mine;return Object.values(u).filter(Boolean)}
+function stats(a){const rs=users().map(u=>u.runs&&u.runs[a.id]).filter(Boolean);
+ const st=rs.filter(r=>r.started).length,fin=rs.filter(r=>r.finished).length,sub=rs.filter(r=>r.done);
+ const avg=sub.length?Math.round(sub.reduce((s,r)=>s+(+r.score||0),0)/sub.length):null;
+ const dist={};sub.forEach(r=>{const t=r.answers&&r.answers.theme;if(t)dist[t]=(dist[t]||0)+1});
+ const imm=[0,0,0,0];sub.forEach(r=>{if(r.immersion>=0&&r.immersion<4)imm[r.immersion]++});
+ const rt=sub.filter(r=>r.rating>=1&&r.rating<=5),rating=rt.length?(rt.reduce((s,r)=>s+ +r.rating,0)/rt.length).toFixed(1):null;
+ const vc={},sc={};rs.filter(r=>r.started&&r.ver).forEach(r=>vc[r.ver]=(vc[r.ver]||0)+1);rs.filter(r=>r.started&&r.svc).forEach(r=>sc[r.svc]=(sc[r.svc]||0)+1);
+ return{st,fin,sub:sub.length,avg,dist,imm,rating,nr:rt.length,vc,sc}}
+function score(a,ans){let s=0;a.qs.forEach(q=>{const o=(q.o||[]).find(o=>o.t==ans[q.id]);s+=o?+o.c:0});return Math.round(s/a.qs.length)}
+
+function shape(seed){const h=hash(seed);return{p:.35+(h%35)/100,k:.7+((h>>6)%30)/100,e:((h>>11)%45)/100}}
+function yAt(s,t){return t<s.p?Math.sin(Math.PI/2*t/s.p)*s.k:(s.e+(s.k-s.e)*Math.cos(Math.PI/2*(t-s.p)/(1-s.p)))}
+function curve(seed,W,H,pad,dots){const s=shape(seed);let d="";for(let i=0;i<=60;i++){const t=i/60;d+=(i?"L":"M")+(pad+t*(W-2*pad)).toFixed(1)+" "+(H-pad-yAt(s,t)*(H-2*pad)).toFixed(1)}
+ const pts=[];for(let i=0;i<dots;i++){const t=i/(dots-1);pts.push([pad+t*(W-2*pad),H-pad-yAt(s,t)*(H-2*pad)])}return{d,pts,s}}
+function mini(a){const c=curve(a.id,240,56,6,9);return`<svg viewBox="0 0 240 56" aria-hidden="true"><path d="${c.d}" fill="none" stroke="var(--hot)" stroke-width="3" stroke-linecap="round"/>${c.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--ink)"/>`).join('')}</svg>`}
+function big(seed){const c=curve(seed,1000,250,30,9),pk=Math.round(c.s.p*8);
+ const lab=(i,t)=>`<text x="${c.pts[i][0]+(i==0?-14:i==8?14:0)}" y="${c.pts[i][1]-30}" text-anchor="${i==0?"start":i==8?"end":"middle"}" font-size="20" font-weight="700" style="fill:var(--ink)">${t}</text>`;
+ return`<svg viewBox="0 0 1000 250" role="img" aria-label="A story arc drawn as nine songs rising to a turning point and resolving"><path d="${c.d}" fill="none" style="stroke:var(--hot)" stroke-width="5" stroke-linecap="round"/>${c.pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i==pk?20:15}" style="fill:${i==pk?'var(--hot)':'var(--bg)'};stroke:${i==pk?'var(--hot)':'var(--ink)'}" stroke-width="3"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-weight="700" style="fill:${i==pk?'#1a0806':'var(--ink)'}">${i+1}</text>`).join('')}${lab(0,"Opening")}${pk>0&&pk<8?lab(pk,"Turn"):""}${lab(8,"Resolution")}</svg>`}
+
+function card(a){const r=mine.runs[a.id],s=stats(a);
+ if(!admin&&!vers(a).some(hasLink))return`<div class="card soon" aria-disabled="true">${mini(a)}<h3>${esc(num(a))}</h3><span class="meta">Coming soon</span></div>`;
+ return`<button class="card" data-act="open" data-id="${esc(a.id)}">${mini(a)}<h3>${esc(num(a))}</h3><span class="meta">${esc(durs(a))} minutes · ${esc(a.diff)}</span><span class="meta">${vers(a).map((v,i)=>esc(vname(v,i))+(isE(v)?" (explicit)":"")).join(" or ")}</span><span class="meta">${s.sub} completed${s.rating?` · ★ ${s.rating}`:""}</span>${r&&r.done?`<span class="done">✓ ${esc(a.title)} · ${esc(r.score)}%</span>`:""}</button>`}
+
+function home(){const as=arcs(),n=as.filter(a=>mine.runs[a.id]&&mine.runs[a.id].done).length;
+ return`<section class="band hero"><div class="w"><p class="kick">Season One · ${as.length} arcs</p><h1>Choose an arc</h1><p class="lede">Stories told through music, designed for movement. Every arc hides a story in the order of its songs. Pick one blind, press play, and find it.</p>${big("season-one")}<p class="count"><b>${n} / ${as.length}</b> arcs completed</p></div></section>
+<section class="sec"><div class="w"><div class="grid">${as.map(card).join('')}</div>${admin&&as.some(a=>!vers(a).some(hasLink))?`<p class="note">Arcs with no playlist link show as "Coming soon" to everyone but you and editors.</p>`:""}
+${n?`<h2 style="margin-top:34px">Your collection</h2><ul class="coll">${as.filter(a=>mine.runs[a.id]&&mine.runs[a.id].done).map(a=>{const r=mine.runs[a.id],vs=vers(a),v=vs[r.vi||0]||vs[0],l=links(v),sv=SVC.find(x=>x[0]==r.svc&&l[x[0]])||SVC.find(x=>l[x[0]]);return`<li><span><b>✓ ${esc(num(a))}: ${esc(a.title)}</b><span class="meta"> · ${esc(vname(v,r.vi||0))}</span></span>${sv?`<a class="rep" href="${esc(l[sv[0]])}" target="_blank" rel="noopener" data-act="replay" data-id="${esc(a.id)}">${icon(sv)} Replay on ${esc(sv[1])}</a>`:""}</li>`}).join('')}</ul>`:""}</div></section>`}
+
+function detail(a){const r=mine.runs[a.id],s=stats(a),vs=vers(a),u=vs.every(hasLink);
+ const vb=(v,i)=>{const l=links(v),av=SVC.filter(x=>l[x[0]]);
+  return`<div class="ver"><b>${esc(vname(v,i))}</b><span>${esc(v.secs?mmss(+v.secs):v.dur+" min")}${+v.bpm?` · avg ${esc(v.bpm)} BPM`:""}</span><span class="rate">${isE(v)?eb+"Contains explicit lyrics":"Clean: no explicit tracks"}</span><div class="svcs">${av.length?`<span class="lbl">Begin Arc on</span>`+av.map(x=>`<a class="svc" href="${esc(l[x[0]])}" target="_blank" rel="noopener" data-act="begin" data-id="${esc(a.id)}" data-vi="${i}" data-svc="${x[0]}">${icon(x)}<span>${x[1]}</span></a>`).join(''):`<button class="svc" data-act="begin" data-id="${esc(a.id)}" data-vi="${i}">Begin Arc</button>`}</div></div>`};
+ return`<section class="band"><div class="w"><p class="kick">Season One</p><h1>${esc(num(a))}</h1><p class="lede">The story stays hidden until after you've listened.</p>
+<div class="facts"><div><b>${esc(durs(a))} min</b>Duration</div><div><b>${esc(a.diff)}</b>Story difficulty</div><div><b>${s.sub}</b>Completed</div><div><b>${s.rating?"★ "+s.rating:"–"}</b>Community rating</div>${r&&r.done?`<div><b>${esc(r.score)}%</b>Your last score</div>`:""}</div>
+<h2 class="vh">Choose your soundtrack</h2><p class="vsub">Same story, different music.</p><div class="vers">${vs.map(vb).join('')}</div>
+${u?"":`<p class="warn">${vs.some(hasLink)?"Some versions don't":"This arc doesn't"} have a playlist link yet${admin?". Add them in Admin":""}. You can still walk through the questions.</p>`}
+<div class="btns"><button class="btn ghost" data-act="home">All arcs</button></div></div></section>
+<section class="sec"><div class="w"><h2>No spoilers</h2><div class="steps"><div><b>1. Pick your music</b>Choose the genre you'd rather move to. Open the playlist in Spotify, Amazon Music, YouTube Music or Apple Music.</div><div><b>2. Just listen</b>Keep shuffle off: the story only works in order. (Some free plans force shuffle on phones.) Notice who appears, what keeps coming back, and how things change.</div><div><b>3. Come back</b>Tell the story you heard, then see the reveal and how others read it.</div></div></div></section>`}
+
+function listen(a){const r=mine.runs[a.id]||{},vs=vers(a),vi=r.vi||0,v=vs[vi]||vs[0],l=links(v),sv=SVC.find(x=>x[0]==r.svc&&l[x[0]])||SVC.find(x=>l[x[0]]),u=sv?l[sv[0]]:"";
+ return`<section class="band hero"><div class="w"><p class="kick">In progress · ${esc(vname(v,vi))} · ${esc(v.secs?mmss(+v.secs):v.dur+" min")}${+v.bpm?` · avg ${esc(v.bpm)} BPM`:""}${sv?" · "+sv[1]:""}</p><h1>${esc(num(a))}</h1><p class="lede">${u?"Your playlist is open in a new tab.":"Imagine the playlist is playing."} Listen for who the story is about, what keeps coming back, and how it ends.</p>${big(a.id)}
+<div class="btns"><button class="btn" data-act="finish" data-id="${esc(a.id)}">I've finished, tell the story</button>${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open in ${sv[1]} again ↗</a>`:""}</div></div></section>`}
+
+function ask(a){const p=picks[a.id]||(picks[a.id]={});
+ const qb=(q,i)=>`<div class="q" data-q="${esc(q.id)}"><span class="tag">${i<3?"Universal":"About this arc"}</span><h3>${esc(q.q)}</h3><div class="chips">${order(q).map(o=>`<button class="chip" data-act="pick" data-id="${esc(a.id)}" data-q="${esc(q.id)}" data-v="${esc(o.t)}" aria-pressed="${p[q.id]==o.t}">${esc(o.t)}</button>`).join('')}</div></div>`;
+ return`<section class="band"><div class="w"><p class="kick">${esc(num(a))} · interpretation</p><h1>What story did you hear?</h1><p class="lede">There's no single right answer. Close readings earn partial credit.</p></div></section>
+<section class="sec"><div class="w">${a.qs.map(qb).join('')}
+<div class="q" data-q="_imm"><span class="tag">About your workout</span><h3>How immersed were you?</h3><div class="chips">${IMM.map((t,i)=>`<button class="chip" data-act="pick" data-id="${esc(a.id)}" data-q="_imm" data-v="${i}" aria-pressed="${p._imm==String(i)}">${t}</button>`).join('')}</div></div>
+<div class="q" data-q="_rate"><span class="tag">About your workout</span><h3>How would you rate this arc?</h3><div class="chips">${[1,2,3,4,5].map(i=>`<button class="chip" data-act="pick" data-id="${esc(a.id)}" data-q="_rate" data-v="${i}" aria-pressed="${p._rate==String(i)}" aria-label="${i} of 5 stars">${"★".repeat(i)}</button>`).join('')}</div></div>
+<div class="sticky"><span id="prog"></span><button class="btn" id="sub" data-act="submit" data-id="${esc(a.id)}">See the reveal</button></div></div></section>`}
+
+function showTake(a){if(!a||!a.take)return;const t=a.take;let d=document.getElementById("takeDlg");if(!d){d=document.createElement("dialog");d.id="takeDlg";d.setAttribute("aria-labelledby","takeH");document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}
+let n=0;d.innerHTML=`<div class="tk"><div class="tkh"><div><p class="kick">Our take · ${esc(num(a))}</p><h2 id="takeH">${esc(a.title)}</h2></div><button class="x" data-act="untake" aria-label="Close">×</button></div><p class="lede2">${esc(t.lede)}</p>${t.acts.map(([h,bs])=>`<h3>${esc(h)}</h3><ol start="${n+1}">${bs.map(([b,x])=>(n++,`<li><b>${esc(b)}.</b> ${esc(x)}</li>`)).join("")}</ol>`).join("")}<h3>How the energy follows the story</h3><p>${esc(t.energy)}</p><div class="btns"><button class="btn" data-act="untake">Close</button></div></div>`;
+d.showModal();d.scrollTop=0}
+function reveal(a){const r=mine.runs[a.id]||{},s=stats(a),th=best(a.qs.find(q=>q.id=="theme")||{o:[]});
+ const al=pct(s.dist[th.t]||0,s.sub);
+ const tile=q=>{const b=best(q),mine2=(r.answers||{})[q.id],o=(q.o||[]).find(o=>o.t==mine2),c=o?+o.c:0;
+  return`<div><span class="lab">${esc(q.q)}</span><p class="ans">${esc(b.t)}</p><span class="mk ${c>=100?"full":c>0?"part":"miss"}">${c>=100?"Spot on":c>0?"Partial credit":"Different reading"}: you said ${esc(mine2||"–")}</span></div>`};
+ const ds=Object.entries(s.dist).sort((x,y)=>y[1]-x[1]);
+ return`<section class="band"><div class="w"><p class="kick">${esc(num(a))} was</p><h1>${esc(a.title)}</h1>
+<div class="score"><div><b>${esc(r.score??"–")}%</b><span>Interpretation score</span></div><div><b>${P(al)}</b><span>Community alignment: of ${s.sub} listener${s.sub==1?"":"s"}, this share read the theme as ${esc(th.t)}</span></div></div>
+<div class="btns"><button class="btn" data-act="home">Choose another arc</button><button class="btn ghost" data-act="again" data-id="${esc(a.id)}">Try this arc again</button></div></div></section>
+<section class="sec"><div class="w"><h2>The story</h2><div class="story">${a.qs.map(tile).join('')}</div></div></section>
+<section class="sec"><div class="w"><h2>How listeners read the theme</h2><div class="bars">${ds.map(([t,n])=>`<div class="r${t==(r.answers||{}).theme?" me":""}"><span>${esc(t)}</span><div class="t"><i style="width:${pct(n,s.sub)}%"></i></div><span class="n">${pct(n,s.sub)}%</span></div>`).join('')}</div>
+<p class="note">Your answer is in blue. You said you were <b>${esc((IMM[r.immersion]||"–").toLowerCase())}</b> immersed.</p></div></section>
+${(()=>{const vs=vers(a),v=vs[r.vi||0]||vs[0],ts=Array.isArray(v.tracks)?v.tracks:[];return ts.length?`<section class="sec"><div class="w"><h2>How the songs told it</h2><p class="meta">${esc(vname(v,r.vi||0))} version</p><ol class="tl">${ts.map(x=>`<li><b>${esc(x.t)}</b> ${x.e?eb:""}<span class="meta">${esc(x.a)}</span>${x.beat?`<br><span class="beat">${esc(x.beat)}</span>`:""}</li>`).join('')}</ol></div></section>`:""})()}${a.take?`<section class="sec"><div class="w"><h2>Hear our take</h2><p class="meta" style="max-width:56ch">How we built this arc: what each song stands for, and how the story builds from start to finish.</p><div class="btns"><button class="btn" data-act="take" data-id="${esc(a.id)}">Hear our take</button><button class="btn ghost" data-act="home">Choose another arc</button></div></div></section>`:""}`}
+
+function adminView(){const as=arcs();
+ return`<section class="band"><div class="w"><p class="kick">Only admins see this page · <a href="#" data-act="signout" style="color:inherit">Sign out</a></p><h1>Admin</h1><p class="lede">Community statistics, and the story behind each arc.</p></div></section>
+<section class="sec"><div class="w"><div class="warn" style="margin:0"><b>Before launch: replace the service icons with official badges.</b> Each service only allows its own badge artwork, unchanged. Download them and send them to Claude to swap in.
+<ul style="margin:8px 0 0;padding-left:20px"><li>Spotify: <a href="https://developer.spotify.com/documentation/design" target="_blank" rel="noopener">Design &amp; Branding Guidelines</a> (button text such as "Listen on Spotify")</li><li>Apple Music: "Listen on Apple Music" badge from <a href="https://artists.apple.com/support/1117-apple-music-marketing-tools" target="_blank" rel="noopener">Apple Music Marketing Tools</a></li><li>YouTube Music: <a href="https://www.youtube.com/howyoutubeworks/resources/brand-resources/" target="_blank" rel="noopener">Brand resources</a>. YouTube requires an approval request for any use of its brand.</li><li>Amazon Music: "Listen on Amazon Music" badge from Amazon Music's artist and partner tools</li></ul></div></div></section>
+<section class="sec"><div class="w"><h2>Community statistics</h2><p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px"><button class="btn ghost" id="clr" data-act="clear">Clear my test runs</button><span class="hint" id="clrmsg">Removes only your own answers, ratings and plays. Everyone else's stay.</span></p><div id="stats">${statsHtml()}</div></div></section>
+<section class="sec"><div class="w"><h2>Create and edit arcs</h2><div class="form"><label>Arc<select id="pick">${as.map(a=>`<option value="${esc(a.id)}"${a.id==edId?" selected":""}>${esc(num(a))}: ${esc(a.title)}${a.sample?" (sample)":""}</option>`).join('')}<option value="_new"${edId=="_new"?" selected":""}>+ Create a new arc</option></select></label></div><form class="form" id="ed" style="margin-top:14px">${edHtml()}</form></div></section>`}
+
+function statsHtml(){const as=arcs(),us=users().filter(u=>u.runs&&Object.keys(u.runs).length);
+ let st=0,fin=0,sub=0;const imm=[0,0,0,0];
+ const rows=as.map(a=>{const s=stats(a);st+=s.st;fin+=s.fin;sub+=s.sub;s.imm.forEach((v,i)=>imm[i]+=v);
+  const top=Object.entries(s.dist).sort((x,y)=>y[1]-x[1])[0];
+  return`<tr><td>${esc(num(a))}: ${esc(a.title)}</td><td class="num">${s.st}</td><td class="num">${s.sub}</td><td class="num">${P(pct(s.fin,s.st))}</td><td class="num">${s.avg==null?"–":s.avg+"%"}</td><td>${top?`${esc(top[0])} (${pct(top[1],s.sub)}%)`:"–"}</td><td class="num">${s.rating?"★ "+s.rating:"–"}</td><td>${Object.entries(s.vc).sort((x,y)=>y[1]-x[1]).map(([g,n])=>`${esc(g)} ${n}`).join(" · ")||"–"}</td><td>${SVC.filter(x=>s.sc[x[0]]).map(x=>`<span class="svcin" title="${x[1]}">${icon(x)} ${s.sc[x[0]]}</span>`).join('')||"–"}</td></tr>`}).join('');
+ const done=us.map(u=>Object.values(u.runs).filter(r=>r.done).length);
+ const rep=pct(us.filter(u=>Object.values(u.runs).filter(r=>r.done).length>1||Object.values(u.runs).some(r=>(r.plays||0)>1)).length,us.length);
+ const per=us.length?(done.reduce((x,y)=>x+y,0)/us.length).toFixed(1):"–",ti=imm.reduce((x,y)=>x+y,0);
+ return`<div class="tiles"><div><b>${us.length}</b><span>Listeners</span></div><div><b>${P(pct(fin,st))}</b><span>Arc completion rate</span></div><div><b>${P(pct(sub,fin))}</b><span>Interpretation submission rate</span></div><div><b>${P(rep)}</b><span>Repeat arc participation</span></div><div><b>${per}</b><span>Arcs completed per listener</span></div></div>
+<h3 style="font-size:28px;margin-bottom:10px">How immersed were listeners?</h3><div class="bars" style="margin-bottom:26px">${IMM.map((t,i)=>`<div class="r"><span>${t}</span><div class="t"><i style="width:${pct(imm[i],ti)||0}%"></i></div><span class="n">${P(pct(imm[i],ti))}</span></div>`).join('')}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Arc</th><th>Started</th><th>Completed</th><th>Completion</th><th>Avg score</th><th>Most common theme</th><th>Rating</th><th>Soundtrack picks</th><th>Services</th></tr></thead><tbody>${rows}</tbody></table></div>
+${shared?"":`<p class="note">Showing results saved in this browser only.</p>`}`}
+
+function edHtml(){const as=arcs();let a=edId&&edId!="_new"?arc(edId):null;
+ if(!edId){a=as[0];edId=a.id}
+ if(!a)a={id:"",n:Math.max(0,...as.map(x=>+x.n||0))+1,title:"",dur:30,diff:"Medium",desc:"",url:"",qs:[{id:"character",q:U[0],o:[]},{id:"theme",q:U[1],o:[]},{id:"transformation",q:U[2],o:[]},{id:"specific",q:"",o:[]}]};
+ const ql=["Story structure: character","Story structure: theme","Story structure: transformation","Arc-specific question"];
+ return`<div class="two"><label>Internal name <span class="hint">Hidden until the reveal screen.</span><input name="title" value="${esc(a.title)}" required></label><label>Arc number <span class="hint">Listeners see this as ${esc(num(a))}.</span><input name="n" type="number" min="1" value="${esc(a.n)}"></label></div>
+<label>Internal notes <span class="hint">Never shown to listeners.</span><input name="desc" value="${esc(a.desc)}"></label>
+<label>Difficulty<select name="diff">${DIFF.map(d=>`<option${d==a.diff?" selected":""}>${d}</option>`).join('')}</select></label>
+<fieldset><legend>Soundtrack versions</legend><span class="hint">Each version tells the same story with a different genre. Listeners pick one. Leave a row empty to skip it; fill the blank row to add another.</span>
+${(()=>{const vs=a.versions&&a.versions.length?a.versions:(a.id?vers(a):[]),rows=[...vs];while(rows.length<Math.max(2,vs.length+1))rows.push({g:"",dur:"",url:""});
+ return`<input type="hidden" name="vc" value="${rows.length}">`+rows.map((v,i)=>{const l=links(v);return`<div class="two"><label>Genre<input name="vg${i}" value="${esc(v.g)}" placeholder="e.g. Rock"></label><label>Duration (minutes)<input name="vd${i}" type="number" min="1" value="${esc(v.dur)}"></label><label>Average BPM<input name="vb${i}" type="number" min="1" value="${esc(v.bpm||"")}"></label></div>
+<label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" name="ve${i}" ${v.explicit&&!(Array.isArray(v.tracks)&&v.tracks.length)?"checked":""} style="width:22px;height:22px;min-height:0">Contains explicit tracks <span class="hint">(use this if there's no track list; otherwise mark tracks with E)</span></label>
+<label>Track list <span class="hint">One song per line: Title | Artist | 3:07 | BPM | story beat, plus | E at the end for an explicit track. When filled, duration and average BPM are worked out from it. Shown to listeners only after the reveal.</span><textarea name="vt${i}" placeholder="Love Without End, Amen | George Strait | 3:07 | 88 | Childhood">${esc((Array.isArray(v.tracks)?v.tracks:[]).map(x=>[x.t,x.a,x.len,x.bpm||"",x.beat].concat(x.e?["E"]:[]).join(" | ")).join("\n"))}</textarea></label>`+SVC.map(x=>`<label><span class="svcin">${icon(x)} ${x[1]} link</span><input name="vu${i}_${x[0]}" type="url" placeholder="https://…" value="${esc(l[x[0]]||"")}"></label>`).join('')}).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')})()}</fieldset>
+${a.qs.map((q,i)=>`<fieldset><legend>${ql[i]||"Question"}</legend><label>Question<input name="q${i}" value="${esc(q.q)}"></label><label>Answer options <span class="hint">One per line as Answer = credit. 100 marks the intended answer, 50 gives partial credit, 0 none.</span><textarea name="o${i}">${esc((q.o||[]).map(o=>o.t+" = "+o.c).join("\n"))}</textarea></label></fieldset>`).join('')}
+<div class="btns" style="margin-top:4px"><button class="btn" type="submit">Save arc</button><span id="saved" role="status"></span></div>`}
+
+function render(){const h=decodeURIComponent(location.hash.slice(1));let v,id=null;
+ if(h=="admin"&&admin)v=adminView();
+ else if(h=="admin")v=loginView();
+ else if(h.startsWith("arc-")&&byN(h.slice(4))){const a=byN(h.slice(4));id=a.id;const s=stage[a.id];v=s=="listen"?listen(a):s=="ask"?ask(a):s=="reveal"?reveal(a):detail(a)}
+ else v=home();
+ $("#app").innerHTML=v;
+ $("#nAdmin").hidden=!admin;$("#nAdmin").toggleAttribute("aria-current",h=="admin");if(h=="admin")$("#nAdmin").setAttribute("aria-current","page");
+ $("#nArcs").toggleAttribute("aria-current",h!="admin");if(h!="admin")$("#nArcs").setAttribute("aria-current","page");
+ if(id&&stage[id]=="ask")prog(arc(id));
+ $("#foot").textContent=shared?"arcTracks · answers are anonymous and shared, so community stats are live.":"arcTracks · answers are saved in this browser only right now.";}
+
+function prog(a){const p=picks[a.id]||{},n=a.qs.length+2,k=a.qs.filter(q=>p[q.id]).length+(p._imm!=null?1:0)+(p._rate!=null?1:0);
+ const e=$("#prog");if(e)e.textContent=`${k} of ${n} answered`;const b=$("#sub");if(b)b.disabled=k<n}
+
+function save(){SS("arc.mine",mine);if(!db||!uid)return;if(!loaded){dirty=true;return}
+ db.from("responses").upsert({user_id:uid,data:JSON.parse(JSON.stringify(mine)),updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error.message)})}
+function loginView(){const sent=window.__sent;
+ return`<section class="band"><div class="w"><p class="kick">For the arcTracks team</p><h1>Admin sign-in</h1><p class="lede">${sent?"Check your email for a sign-in link, then come back to this page.":"Enter your admin email and we'll send you a one-time sign-in link."}</p></div></section>
+<section class="sec"><div class="w"><form id="login" style="display:flex;flex-wrap:wrap;gap:10px;max-width:520px"><label style="flex:1 1 260px">Email<input type="email" name="email" required autocomplete="email" style="width:100%;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#1c1214);color:inherit"></label><button class="btn" type="submit" style="align-self:flex-end">Send link</button></form><p id="lmsg" class="meta" style="margin-top:12px">${db?"":"Sign-in isn't available until the app is connected to its database."}</p></div></section>`}
+
+function onData(){const h=location.hash.slice(1);
+ if(h=="admin"){const s=$("#stats");if(s)s.innerHTML=statsHtml();else render();return}
+ const a=h.startsWith("arc-")?byN(h.slice(4)):null;if(a&&stage[a.id]=="ask")return;render()}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act,id=b.dataset.id;
+ if(act=="open"){const a=arc(id);if(a)location.hash=route(a)}
+ else if(act=="home")location.hash="";
+ else if(act=="begin"){const r=run(id),vs=vers(arc(id));r.vi=Math.min(+b.dataset.vi||0,vs.length-1);r.ver=vname(vs[r.vi],r.vi);r.svc=b.dataset.svc||"";r.started=Date.now();r.plays=(r.plays||0)+1;stage[id]="listen";save();setTimeout(()=>{render();scrollTo(0,0)},0)}
+ else if(act=="finish"){run(id).finished=Date.now();stage[id]="ask";picks[id]={};save();render();scrollTo(0,0)}
+ else if(act=="pick"){const p=picks[id]||(picks[id]={});p[b.dataset.q]=b.dataset.v;
+  b.parentNode.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c==b));prog(arc(id))}
+ else if(act=="submit"){const a=arc(id),p=picks[id]||{},r=run(id),ans={};a.qs.forEach(q=>ans[q.id]=p[q.id]||"");
+  r.answers=ans;r.immersion=+p._imm;r.rating=+p._rate;r.score=score(a,ans);r.done=Date.now();stage[id]="reveal";save();render();scrollTo(0,0)}
+ else if(act=="clear"){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Click again to clear";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="Clear my test runs"}},5000);return}
+  mine={runs:{}};stage={};picks={};dirty=false;save();b.dataset.armed="";b.textContent="Clear my test runs";const m=$("#clrmsg");if(m)m.textContent="Your test runs are cleared.";const st=$("#stats");if(st)st.innerHTML=statsHtml()}
+ else if(act=="replay"){const r=run(id);r.plays=(r.plays||0)+1;r.replayed=Date.now();save()}
+ else if(act=="signout"){e.preventDefault();window.__signout&&window.__signout()}
+ else if(act=="take"){showTake(arc(id))}
+ else if(act=="untake"){const d=document.getElementById("takeDlg");d&&d.close()}
+ else if(act=="again"){stage[id]=null;render();scrollTo(0,0)}
+});
+document.addEventListener("change",e=>{if(e.target.id=="pick"){edId=e.target.value;$("#ed").innerHTML=edHtml()}});
+document.addEventListener("submit",e=>{if(e.target.id!="ed")return;e.preventDefault();const f=new FormData(e.target),old=edId!="_new"?arc(edId):null;
+ const parse=s=>String(s||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*=\s*(\d+)\s*$/);return m?{t:m[1].trim(),c:Math.min(100,+m[2])}:{t:l,c:0}});
+ const ids=["character","theme","transformation","specific"];
+ const qs=ids.map((qid,i)=>({id:qid,q:String(f.get("q"+i)||U[i]||""),o:parse(f.get("o"+i))}));
+ const st=$("#saved");
+ if(qs.some(q=>q.o.length<2||!q.o.some(o=>o.c==100))){st.textContent="Each question needs at least two options, one of them = 100.";return}
+ const title=String(f.get("title")||"").trim();if(!title){st.textContent="Add a name first.";return}
+ const nn=+f.get("n")||0,clash=arcs().find(x=>+x.n==nn&&(!old||x.id!=old.id));if(!nn||clash){st.textContent=clash?`Arc number ${nn} is already used by ${clash.title}.`:"Add an arc number.";return}
+ const id=old?old.id:(title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"arc")+"-"+Date.now().toString(36);
+ const versions=[];let bad="";for(let i=0;i<(+f.get("vc")||0);i++){const g=String(f.get("vg"+i)||"").trim(),d=+f.get("vd"+i)||0,l={};
+  SVC.forEach(x=>{const u=String(f.get("vu"+i+"_"+x[0])||"").trim();if(u){if(goodUrl(u))l[x[0]]=u;else bad=x[1]}});
+  const tracks=PT(f.get("vt"+i)),ts=tstat(tracks),bpm=+f.get("vb"+i)||0;
+  if(g||Object.keys(l).length||tracks.length)versions.push(tracks.length?{g,dur:ts.dur||d||30,secs:ts.secs,bpm:ts.bpm||bpm,links:l,tracks,explicit:tracks.some(x=>x.e)}:{g,dur:d||30,bpm,links:l,explicit:f.get("ve"+i)==="on"})}
+ if(bad){st.textContent=`A ${bad} link doesn't start with https://.`;return}
+ if(!versions.length){st.textContent="Add at least one soundtrack version.";return}
+ const obj={n:nn,title,desc:String(f.get("desc")||""),diff:String(f.get("diff")),dur:Math.min(...versions.map(v=>v.dur)),url:"",versions,qs};
+ over[id]=obj;edId=id;
+ const done=()=>{st.textContent="Saved.";const p=$("#pick");if(p){const keep=edId;p.outerHTML;$("#app").innerHTML=adminView();edId=keep;const s2=$("#saved");if(s2)s2.textContent="Saved."}};
+ if(db)db.from("arcs").upsert({id,data:obj,updated_at:new Date().toISOString()}).then(r=>{if(r.error)st.textContent="Couldn't save. You may not have admin access.";else done()});
+ else{SS("arc.over",over);done()}
+});
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+
+over=LS("arc.over")||{};
+render();
+
+(async()=>{const cfg=window.ARC_CONFIG||{},local=()=>{$("#foot").textContent="arcTracks · answers are saved in this browser only right now."};
+ if(!cfg.url||!cfg.anonKey||!window.supabase){local();return}
+ const sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ let ses=(await sb.auth.getSession()).data.session;
+ if(!ses){const r=await sb.auth.signInAnonymously();if(r.error){console.warn(r.error.message);local();return}ses=r.data.session}
+ uid=ses.user.id;
+ try{const r=await sb.rpc("is_admin");admin=!!r.data}catch(e){}
+ db=sb;shared=true;over={};
+ const t=setTimeout(()=>{if(!loaded)$("#foot").textContent="arcTracks · still connecting to shared results…"},10000);
+ const loadArcs=async()=>{const r=await sb.from("arcs").select("id,data");if(r.error)return;const m={};r.data.forEach(x=>{m[x.id]=x.data});over=m;onData()};
+ const loadResp=async()=>{const r=await sb.from("responses").select("user_id,data");if(r.error)return;const m={};r.data.forEach(x=>{m[x.user_id]=x.data});
+  if(!loaded){loaded=true;clearTimeout(t);const srv=m[uid];
+   if(srv&&srv.runs){const localRuns=mine.runs;mine={runs:JSON.parse(JSON.stringify(srv.runs))};if(dirty)for(const k in localRuns)if(!srv.runs[k]||(localRuns[k].started||0)>(srv.runs[k].started||0))mine.runs[k]=localRuns[k]}
+   else if(!dirty)mine={runs:{}};
+   if(dirty){dirty=false;save()}}
+  delete m[uid];all=m;onData()};
+ await loadArcs();await loadResp();render();
+ try{sb.channel("arctracks").on("postgres_changes",{event:"*",schema:"public",table:"arcs"},loadArcs).on("postgres_changes",{event:"*",schema:"public",table:"responses"},loadResp).subscribe()}catch(e){}
+ setInterval(()=>{if(!document.hidden){loadArcs();loadResp()}},60000);
+ document.addEventListener("submit",async e=>{if(e.target.id!="login")return;e.preventDefault();const em=String(new FormData(e.target).get("email")||"").trim(),msg=$("#lmsg");
+  msg.textContent="Sending…";const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname+"#admin"}});
+  if(r.error)msg.textContent="Couldn't send the link: "+r.error.message;else{window.__sent=1;render()}});
+ sb.auth.onAuthStateChange(async(ev,s)=>{if(ev=="SIGNED_IN"&&s&&s.user.id!=uid){location.reload()}});
+ window.__signout=async()=>{await sb.auth.signOut();localStorage.removeItem("arc.mine");location.hash="";location.reload()};
+})();
+}
+</script>
+</body></html>
