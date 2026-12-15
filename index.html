@@ -189,7 +189,7 @@ Wake Me Up When September Ends | Green Day | 4:45 | 105 | Losing his father
 Home | Phillip Phillips | 3:30 | 121 | Passing it on
 Simple Man | Shinedown | 4:29 | 61 | What he leaves behind`;
 {const p=base.find(a=>a.id=="parent");p.sample=false;p.desc="Son becomes father. Country and Rock follow the same nine story beats.";
- p.versions=[mkv("Country",PARENT_C),mkv("Rock",PARENT_R)];p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLOxdwpCVGpdQ"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLRI0VZDY7upU"};p.dur=Math.min(...p.versions.map(v=>v.dur));
+ p.versions=[mkv("Country",PARENT_C),mkv("Rock",PARENT_R)];p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLOxdwpCVGpdQ",spotify:"https://open.spotify.com/playlist/7oIHIBlJ3Bd5PsNEHSq9sf"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLRI0VZDY7upU",spotify:"https://open.spotify.com/playlist/2KXfUexQA2uzgPFE8acjBp"};p.dur=Math.min(...p.versions.map(v=>v.dur));
  const o=(a)=>a.map(([t,c])=>({t,c}));
  p.qs=[{id:"character",q:U[0],o:o([["A son who becomes a father",100],["A father",50],["A grandparent",0],["A coach",0]])},
   {id:"theme",q:U[1],o:o([["Legacy",100],["Family",50],["Nostalgia",0],["Freedom",0]])},
@@ -216,7 +216,7 @@ Mama Said Knock You Out | LL Cool J | 4:49 | 102 | The return | E
 Started From the Bottom | Drake | 2:55 | 86 | Victory | E`;
 {const p=base.find(a=>a.id=="comeback");p.sample=false;p.desc="A fallen champion fights back. Rock and Hip-hop follow the same nine beats.";p.diff="Easy";
  p.versions=[mkv("Rock",COMEBACK_R),mkv("Hip-hop",COMEBACK_H)];
- p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLKmu_QmJ9L6g"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLFe-t3cyuoEg"};
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLKmu_QmJ9L6g",spotify:"https://open.spotify.com/playlist/1k4xkPMWTkfmfWgjNfSRvK"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLFe-t3cyuoEg",spotify:"https://open.spotify.com/playlist/1lZzJaOXYBwfRwMkC25yGj"};
  p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));
  const o=(a)=>a.map(([t,c])=>({t,c}));
  p.qs=[{id:"character",q:U[0],o:o([["A fallen champion",100],["An athlete",50],["A soldier",0],["A musician",0]])},
@@ -262,11 +262,11 @@ Don't You Worry Child (feat. John Martin) | Swedish House Mafia | 3:33 | 129 | S
 The Nights | Avicii | 2:57 | 126 | Home, changed`;
 {const p=base.find(a=>a.id=="wanderer");p.sample=false;p.desc="A restless traveler leaves home and finds it again. Country and Indie/Folk follow the same nine beats.";p.diff="Medium";
  p.versions=[mkv("Country",WANDER_C),mkv("Indie/Folk",WANDER_F)];
- p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLb3cr_sq07DA"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLAYluehGe2-s"};
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLb3cr_sq07DA",spotify:"https://open.spotify.com/playlist/1ejykgdu1KMrZsRVPDYnJw"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLAYluehGe2-s",spotify:"https://open.spotify.com/playlist/4DptfiuxOFRXYNTfu3ouCq"};
  p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));}
 {const p=base.find(a=>a.id=="explorer");p.sample=false;p.desc="Someone sets off into the unknown and comes home changed. Pop and Electronic follow the same nine beats.";p.diff="Easy";
  p.versions=[mkv("Pop",EXPLORE_P),mkv("Electronic",EXPLORE_E)];
- p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLZKoYsQCPkE8"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLc5oLnWJfOLA"};
+ p.versions[0].links={youtube:"https://music.youtube.com/playlist?list=PLZKoYsQCPkE8",spotify:"https://open.spotify.com/playlist/7n71teOhYmorSusXBlfH3d"};p.versions[1].links={youtube:"https://music.youtube.com/playlist?list=PLc5oLnWJfOLA",spotify:"https://open.spotify.com/playlist/3fU5iagsR2BvAGoFMiCTsM"};
  p.versions.forEach(v=>v.explicit=v.tracks.some(x=>x.e));p.dur=Math.min(...p.versions.map(v=>v.dur));
  const c=p.qs.find(q=>q.id=="character");if(c)c.o=[["Someone who leaves home to explore",100],["A traveler",50],["A sailor",0],["An astronaut",0]].map(([t,c])=>({t,c}));}
 
