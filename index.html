@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23ff4a3d'/%3E%3Cg fill='%231a0806' transform='translate(5 7)'%3E%3Crect x='1' y='24' width='4' height='10' rx='2'/%3E%3Crect x='9' y='15' width='4' height='19' rx='2'/%3E%3Crect x='17' y='8' width='4' height='26' rx='2'/%3E%3Crect x='25' y='5' width='4' height='29' rx='2'/%3E%3Crect x='33' y='9' width='4' height='25' rx='2'/%3E%3Crect x='40' y='17' width='4' height='17' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=Figtree:wght@400;500;700&family=Inter:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;500;700&family=Inter:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf7f5,#140c0e);--ink:light-dark(#18110f,#f7eeec);--mut:light-dark(#6d5f5b,#b9a7a3);--hot:#ff4a3d;--hin:#1a0806;--soft:light-dark(#fff0ed,#2a1517);--line:light-dark(#ecdcd8,#55393d);--acc:light-dark(#2440ff,#8ea0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -82,7 +82,7 @@ button.svc{background:var(--ink);color:var(--bg);border-color:var(--ink);justify
 @media(max-width:600px){.band{padding:20px 0 30px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px}.facts b{font-size:28px}.vh{margin-top:22px}}
 .warn{background:var(--soft);border-left:4px solid var(--hot);padding:12px 16px;border-radius:8px;margin-top:18px;color:var(--ink)}
 </style>
-<main id="app"><section class="band hero"><div class="w"><h1 class="tagl">Stories told through <em>music</em>, designed for <em>movement</em>.</h1></div></section></main>
+<main id="app"><section class="band hero"><div class="w"></div></section></main>
 
 <style>
 .q{border-top:2px solid var(--line);padding:22px 0}
@@ -325,7 +325,7 @@ function card(a){const r=mine.runs[a.id],s=stats(a);
 
 function home(){const as=arcs(),n=as.filter(a=>mine.runs[a.id]&&mine.runs[a.id].done).length;
  const ip=as.filter(inProg),resume=ip.length?`<div class="resume">${ip.map(a=>`<p><b>You're listening to ${esc(num(a))}.</b> Finished the playlist? <a href="#${route(a)}" class="btn">Tell the story</a></p>`).join('')}</div>`:"";
- return`<section class="band hero"><div class="w"><h1 class="tagl">Stories told through <em>music</em>, designed for <em>movement</em>.</h1><p class="lede">Every arc hides a story in the order of its songs.</p>
+ return`<section class="band hero"><div class="w"><p class="lede">Every arc hides a story in the order of its songs.</p>
 <h2 class="howh">How it works</h2><ol class="how"><li><span class="eq" aria-hidden="true"><i style="height:10px"></i></span><span class="lab">Step 1</span><b>Choose an arc</b>Each one builds its own story, which you'll try to identify at the end.</li><li><span class="eq" aria-hidden="true"><i style="height:10px"></i><i style="height:16px"></i></span><span class="lab">Step 2</span><b>Open the playlist in your preferred music service</b>Pick a genre and keep shuffle off: the story only works in order.</li><li><span class="eq" aria-hidden="true"><i style="height:10px"></i><i style="height:16px"></i><i style="height:22px"></i></span><span class="lab">Step 3</span><b>Move while the story arc unfolds through the music</b>Get moving and immerse yourself. Notice who the songs are about, what keeps coming back, and how it ends.</li><li><span class="eq" aria-hidden="true"><i style="height:10px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:30px"></i></span><span class="lab">Step 4</span><b>Interpret the character, themes, and transformation</b>Come back to this page, tap <i>I've finished</i>, and answer a few quick questions.</li><li><span class="eq" aria-hidden="true"><i style="height:10px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:20px"></i></span><span class="lab">Step 5</span><b>Reveal the arc and compare your insights with other listeners</b>See the arc's name, your score, and how everyone else read the story.<span class="aside"><em>Bonus</em>Tap <i>Hear our take</i> to see how the story was built, song by song.</span></li></ol>
 ${resume}<p class="count"><b>${n} / ${as.length}</b> arcs completed</p></div></section>
 <section class="sec"><div class="w"><div class="grid">${as.map(card).join('')}</div>${admin&&as.some(a=>!vers(a).some(hasLink))?`<p class="note">Arcs with no playlist link show as "Coming soon" to everyone but you and editors.</p>`:""}
